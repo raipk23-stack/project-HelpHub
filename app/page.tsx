@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import Dashboard from "./dashboard";
 import { getAuthenticatedContext } from "@/lib/supabase/auth";
 
@@ -12,6 +13,7 @@ export default function Home() {
 }
 
 async function AuthenticatedDashboard() {
+  await connection();
   const { supabase, user } = await getAuthenticatedContext();
   if (!user) redirect("/login");
 
@@ -22,7 +24,11 @@ async function AuthenticatedDashboard() {
     .maybeSingle();
 
   if (profileError) {
-    throw new Error("Could not load your HelpHub profile.", { cause: profileError });
+    console.error("Could not load HelpHub profile:", profileError);
+    throw new Error(
+      `Could not load your HelpHub profile: ${profileError.code ?? "unknown"} ${profileError.message}`,
+      { cause: profileError },
+    );
   }
   if (!profile) {
     throw new Error("Your profile is missing. Apply the HelpHub database migration.");

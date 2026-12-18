@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { closeGuidanceSession } from "@/app/session-actions";
 import { getAuthenticatedContext } from "@/lib/supabase/auth";
+import SessionWorkspace from "./session-workspace";
 
 export default function SessionPage({
   params,
@@ -19,6 +21,7 @@ async function SessionDetails({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
     notFound();
@@ -45,6 +48,41 @@ async function SessionDetails({
     throw new Error("Could not record this session access.", { cause: auditError });
   }
 
+  const [{ data: snapshots, error: snapshotsError }, { data: messages, error: messagesError }] =
+    await Promise.all([
+      supabase
+        .from("snapshots")
+        .select("id, file_path, created_at")
+        .eq("session_id", id)
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("messages")
+        .select("id, sender_id, body, created_at")
+        .eq("session_id", id)
+        .order("created_at", { ascending: true }),
+    ]);
+
+  if (snapshotsError) {
+    throw new Error("Could not load session photos.", { cause: snapshotsError });
+  }
+  if (messagesError) {
+    throw new Error("Could not load session messages.", { cause: messagesError });
+  }
+
+  const snapshotPaths = snapshots?.map((snapshot) => snapshot.file_path) ?? [];
+  const { data: signedUrls, error: signedUrlsError } = await supabase.storage
+    .from("helphub-session-photos")
+    .createSignedUrls(snapshotPaths, 3600);
+
+  if (signedUrlsError) {
+    throw new Error("Could not create photo links.", { cause: signedUrlsError });
+  }
+
+  const initialSnapshots = (snapshots ?? []).map((snapshot, index) => ({
+    ...snapshot,
+    url: signedUrls?.[index]?.signedUrl ?? "",
+  }));
+
   return (
     <main className="session-page">
       <header className="session-page-header">
@@ -67,11 +105,12 @@ async function SessionDetails({
           <div><span>Created</span><strong>{new Date(session.created_at).toLocaleString()}</strong></div>
           <div><span>Consent recorded</span><strong>{new Date(session.consent_at).toLocaleString()}</strong></div>
         </div>
-        <div className="room-placeholder">
-          <div className="empty-icon" aria-hidden="true">+</div>
-          <h2>Session workspace</h2>
-          <p>Photo sharing, drawing, chat, and live video are not connected yet. Do not share real patient information.</p>
-        </div>
+        <SessionWorkspace
+          sessionId={session.id}
+          sessionStatus={session.status}
+          initialSnapshots={initialSnapshots}
+          initialMessages={messages ?? []}
+        />
         {session.status !== "closed" && (
           <form action={closeGuidanceSession} className="close-session-form">
             <input type="hidden" name="session_id" value={session.id} />
