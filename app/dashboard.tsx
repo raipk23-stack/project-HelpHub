@@ -136,6 +136,7 @@ export default function Dashboard({ displayName, role, recentSessions }: Dashboa
           <div className="sidebar-user">
             <div className="avatar">{displayName.slice(0, 1).toUpperCase()}</div>
             <div className="user-copy"><strong>{displayName}</strong><span>{role}</span></div>
+            <Link className="change-password-link" href="/account/password">Change password</Link>
             <form action={signOut}>
               <button className="sign-out-button" type="submit">Sign out</button>
             </form>

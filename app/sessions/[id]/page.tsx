@@ -52,7 +52,7 @@ async function SessionDetails({
     await Promise.all([
       supabase
         .from("snapshots")
-        .select("id, file_path, created_at")
+        .select("id, file_path, drawings, created_at")
         .eq("session_id", id)
         .order("created_at", { ascending: true }),
       supabase
