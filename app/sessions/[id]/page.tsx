@@ -70,9 +70,13 @@ async function SessionDetails({
   }
 
   const snapshotPaths = snapshots?.map((snapshot) => snapshot.file_path) ?? [];
-  const { data: signedUrls, error: signedUrlsError } = await supabase.storage
-    .from("helphub-session-photos")
-    .createSignedUrls(snapshotPaths, 3600);
+  const signedUrlsResult =
+    snapshotPaths.length > 0
+      ? await supabase.storage
+          .from("helphub-session-photos")
+          .createSignedUrls(snapshotPaths, 3600)
+      : { data: [], error: null };
+  const { data: signedUrls, error: signedUrlsError } = signedUrlsResult;
 
   if (signedUrlsError) {
     throw new Error("Could not create photo links.", { cause: signedUrlsError });
