@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { closeGuidanceSession } from "@/app/session-actions";
 import { getAuthenticatedContext } from "@/lib/supabase/auth";
+import { formatUtcDateTime } from "@/lib/date-format";
 import SessionWorkspace from "./session-workspace";
 
 export default function SessionPage({
@@ -106,8 +107,8 @@ async function SessionDetails({
           <span className={`session-status status-${session.status}`}>{session.status}</span>
         </div>
         <div className="room-details">
-          <div><span>Created</span><strong>{new Date(session.created_at).toLocaleString()}</strong></div>
-          <div><span>Consent recorded</span><strong>{new Date(session.consent_at).toLocaleString()}</strong></div>
+          <div><span>Created</span><strong>{formatUtcDateTime(session.created_at)}</strong></div>
+          <div><span>Consent recorded</span><strong>{formatUtcDateTime(session.consent_at)}</strong></div>
         </div>
         <SessionWorkspace
           sessionId={session.id}

@@ -2,6 +2,7 @@
 
 import { FormEvent, PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
+import { formatUtcTime } from "@/lib/date-format";
 
 type Point = { x: number; y: number };
 type DrawingLine = { id: string; points: Point[] };
@@ -374,7 +375,7 @@ export default function SessionWorkspace({
                 className={`chat-message ${item.sender_id === userId ? "chat-message-own" : ""}`}
               >
                 <p>{item.body}</p>
-                <time>{new Date(item.created_at).toLocaleTimeString()}</time>
+                <time>{formatUtcTime(item.created_at)}</time>
               </div>
             ))}
             {messages.length === 0 && <p className="workspace-empty">No messages yet.</p>}
