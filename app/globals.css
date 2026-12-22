@@ -1375,6 +1375,41 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr);
   gap: 16px;
+  margin-top: 16px;
+}
+
+.live-video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.live-video-grid video {
+  width: 100%;
+  min-height: 220px;
+  border-radius: 8px;
+  background: #111827;
+  object-fit: cover;
+}
+
+.live-video-status {
+  color: #82918a;
+  font-size: 11px;
+}
+
+.live-video-button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 7px;
+  background: #19776b;
+  color: #fff;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.live-video-button-end {
+  background: #9c4d43;
 }
 
 .workspace-panel {
@@ -1520,6 +1555,10 @@ a {
 
 @media (max-width: 700px) {
   .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .live-video-grid {
     grid-template-columns: 1fr;
   }
 }

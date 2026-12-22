@@ -3,6 +3,7 @@
 import { FormEvent, PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import { formatUtcTime } from "@/lib/date-format";
+import LiveVideo from "./live-video";
 
 type Point = { x: number; y: number };
 type DrawingLine = { id: string; points: Point[] };
@@ -162,11 +163,15 @@ function PhotoCanvas({
 export default function SessionWorkspace({
   sessionId,
   sessionStatus,
+  clinicianId,
+  specialistId,
   initialSnapshots,
   initialMessages,
 }: {
   sessionId: string;
   sessionStatus: string;
+  clinicianId: string | null;
+  specialistId: string | null;
   initialSnapshots: (Omit<Snapshot, "drawings"> & { drawings: unknown })[];
   initialMessages: Message[];
 }) {
@@ -332,6 +337,11 @@ export default function SessionWorkspace({
   return (
     <div className="session-workspace">
       {error && <p className="workspace-error" role="alert">{error}</p>}
+      <LiveVideo
+        sessionId={sessionId}
+        clinicianId={clinicianId}
+        specialistId={specialistId}
+      />
       <div className="workspace-grid">
         <section className="workspace-panel">
           <h2>Photos</h2>

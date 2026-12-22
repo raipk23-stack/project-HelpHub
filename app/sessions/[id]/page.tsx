@@ -33,7 +33,7 @@ async function SessionDetails({
 
   const { data: session, error } = await supabase
     .from("sessions")
-    .select("id, code, status, consent_at, created_at, notes")
+    .select("id, code, status, consent_at, created_at, notes, clinician_id, specialist_id")
     .eq("id", id)
     .maybeSingle();
 
@@ -113,6 +113,8 @@ async function SessionDetails({
         <SessionWorkspace
           sessionId={session.id}
           sessionStatus={session.status}
+          clinicianId={session.clinician_id}
+          specialistId={session.specialist_id}
           initialSnapshots={initialSnapshots}
           initialMessages={messages ?? []}
         />
