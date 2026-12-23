@@ -110,6 +110,10 @@ async function SessionDetails({
           <div><span>Created</span><strong>{formatUtcDateTime(session.created_at)}</strong></div>
           <div><span>Consent recorded</span><strong>{formatUtcDateTime(session.consent_at)}</strong></div>
         </div>
+        <section className="session-notes" aria-labelledby="session-notes-title">
+          <h2 id="session-notes-title">Session notes</h2>
+          <p>{session.notes?.trim() || "No notes recorded."}</p>
+        </section>
         <SessionWorkspace
           sessionId={session.id}
           sessionStatus={session.status}

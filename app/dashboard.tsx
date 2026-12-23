@@ -123,6 +123,7 @@ export default function Dashboard({ displayName, role, recentSessions }: Dashboa
         <nav className="side-nav" aria-label="Main navigation">
           <a className="nav-item active" href="#home"><Icon name="home" size={18} />Home</a>
           <a className="nav-item" href="#sessions"><Icon name="sessions" size={18} />Sessions</a>
+          <Link className="nav-item" href="/history"><Icon name="clock" size={18} />History</Link>
           <a className="nav-item" href="#how-it-works"><Icon name="guide" size={18} />How it works</a>
         </nav>
 
@@ -230,7 +231,7 @@ export default function Dashboard({ displayName, role, recentSessions }: Dashboa
             <article className="sessions-panel" id="sessions">
               <div className="panel-heading">
                 <div><span className="section-eyebrow">YOUR WORKSPACE</span><h2>Recent sessions</h2></div>
-                <span className="coming-soon">Latest 4</span>
+                <Link className="coming-soon" href="/history">View history</Link>
               </div>
               {recentSessions.length > 0 ? (
                 <ul className="recent-session-list">
